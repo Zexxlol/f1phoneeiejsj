@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1PHONE 🔍 - Advanced Phone Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background"></div>
+    <div class="notification-container" id="notificationContainer"></div>
+
+    <!-- Модальное окно регистрации -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔐 Доступ к системе</h2>
+                <button class="close-btn" onclick="closeAuthModal()">×</button>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="switchTab('login')">Вход</button>
+                <button class="tab-btn" onclick="switchTab('register')">Регистрация</button>
+            </div>
+
+            <div class="auth-form active" id="loginForm">
+                <input type="text" id="loginEmail" placeholder="Email" class="form-input">
+                <input type="password" id="loginPassword" placeholder="Пароль" class="form-input">
+                <button class="auth-submit-btn" onclick="login()">Войти в систему</button>
+            </div>
+
+            <div class="auth-form" id="registerForm">
+                <input type="text" id="regUsername" placeholder="Имя пользователя" class="form-input">
+                <input type="email" id="regEmail" placeholder="Email" class="form-input">
+                <input type="password" id="regPassword" placeholder="Пароль" class="form-input">
+                <button class="auth-submit-btn" onclick="register()">Создать аккаунт</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно API -->
+    <div class="modal" id="apiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔑 API Доступ</h2>
+                <button class="close-btn" onclick="closeApiModal()">×</button>
+            </div>
+            
+            <div class="api-info">
+                <div class="api-key-section">
+                    <label>Ваш API ключ:</label>
+                    <div class="api-key-display">
+                        <code id="apiKeyDisplay">f1p_********</code>
+                        <button class="copy-btn" onclick="copyApiKey()">📋</button>
+                    </div>
+                </div>
+
+                <div class="api-stats">
+                    <div class="stat-item">
+                        <span class="stat-number" id="searchCount">0</span>
+                        <span class="stat-label">Поисков</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="apiRequests">0</span>
+                        <span class="stat-label">API запросов</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" id="daysActive">1</span>
+                        <span class="stat-label">Дней с нами</span>
+                    </div>
+                </div>
+
+                <div class="curl-example">
+                    <h4>Пример использования API:</h4>
+                    <div class="code-block">
+                        <code>
+curl -X POST "https://api.f1phone.com/search" \<br>
+  -H "Content-Type: application/json" \<br>
+  -H "X-API-Key: <span id="curlApiKey">your_api_key</span>" \<br>
+  -d '{"number": "79161234567"}'
+                        </code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <h1 class="logo">F1PHONE</h1>
+                    <p class="tagline">ADVANCED PHONE INTELLIGENCE</p>
+                </div>
+                <div class="user-section">
+                    <button class="user-btn" id="userBtn" onclick="toggleUserMenu()">
+                        <span class="user-avatar" id="userAvatar">👤</span>
+                        <span class="user-name" id="userName">Гость</span>
+                    </button>
+                    <div class="user-menu" id="userMenu">
+                        <button onclick="openApiModal()">🔑 API Ключ</button>
+                        <button onclick="logout()">🚪 Выйти</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main">
+            <div class="search-card">
+                <div class="card-header">
+                    <div class="icon">🔍</div>
+                    <h2>Расширенный поиск по номеру</h2>
+                    <p>Полная информация о любом номере телефона</p>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="phoneInput" placeholder="79001234567" maxlength="15">
+                    <button id="searchBtn" onclick="searchPhone()">
+                        <span class="btn-text">Анализировать номер</span>
+                        <div class="btn-loader"></div>
+                    </button>
+                </div>
+
+                <div class="examples">
+                    <p>Быстрые примеры:</p>
+                    <div class="example-buttons">
+                        <button onclick="setExample('79091234567')">79091234567</button>
+                        <button onclick="setExample('79161234567')">79161234567</button>
+                        <button onclick="setExample('84951234567')">84951234567</button>
+                        <button onclick="setExample('4951234567')">4951234567</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Сканируем базы данных...</p>
+                <div class="loading-steps">
+                    <div class="step active">🔍 Поиск в реестрах</div>
+                    <div class="step">📊 Анализ оператора</div>
+                    <div class="step">🌍 Геолокация</div>
+                    <div class="step">✅ Проверка валидности</div>
+                </div>
+            </div>
+
+            <div class="result-card" id="resultCard">
+                <div class="result-header">
+                    <div class="icon">📊</div>
+                    <h3>Результаты анализа</h3>
+                    <div class="result-badge" id="resultBadge">Успешно</div>
+                </div>
+                
+                <div class="result-grid">
+                    <div class="result-section">
+                        <h4>📱 Основная информация</h4>
+                        <div class="result-item">
+                            <span>Номер телефона:</span>
+                            <strong id="resultNumber">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Форматированный номер:</span>
+                            <strong id="resultFormatted">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Страна:</span>
+                            <strong id="resultCountry">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Код страны:</span>
+                            <strong id="resultCountryCode">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h4>🏢 Информация об операторе</h4>
+                        <div class="result-item">
+                            <span>Тип номера:</span>
+                            <strong id="resultType">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Оператор связи:</span>
+                            <strong id="resultOperator">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Код оператора:</span>
+                            <strong id="resultOperatorCode">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Тарифный план:</span>
+                            <strong id="resultTariff">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h4>📍 Географическая информация</h4>
+                        <div class="result-item">
+                            <span>Регион:</span>
+                            <strong id="resultRegion">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Город:</span>
+                            <strong id="resultCity">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Часовой пояс:</span>
+                            <strong id="resultTimezone">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Координаты:</span>
+                            <strong id="resultCoordinates">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h4>⚡ Техническая информация</h4>
+                        <div class="result-item">
+                            <span>Статус номера:</span>
+                            <strong id="resultStatus" class="status-valid">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Портрован:</span>
+                            <strong id="resultPorted">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Дата активации:</span>
+                            <strong id="resultActivation">-</strong>
+                        </div>
+                        <div class="result-item">
+                            <span>Уровень достоверности:</span>
+                            <strong id="resultConfidence">-</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-footer">
+                    <button class="new-search-btn" onclick="newSearch()">
+                        🔍 Новый поиск
+                    </button>
+                    <button class="save-btn" onclick="saveSearch()">
+                        💾 Сохранить результат
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats-card">
+                <h3>📈 Статистика системы</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🔍</div>
+                        <div class="stat-number" id="totalSearches">0</div>
+                        <div class="stat-label">Всего поисков</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📱</div>
+                        <div class="stat-number" id="mobileNumbers">0</div>
+                        <div class="stat-label">Мобильных номеров</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🏙️</div>
+                        <div class="stat-number" id="cityNumbers">0</div>
+                        <div class="stat-label">Городских номеров</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-number" id="validNumbers">0</div>
+                        <div class="stat-label">Валидных номеров</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
